@@ -1,0 +1,504 @@
+{
+  "_navod": [
+    "Tento soubor obsahuje veškerý text aplikace. Upravujte jen text mezi uvozovkami.",
+    "Každý scénář má: id (bez mezer a diakritiky), nazev, popis, start (id prvního kroku) a kroky.",
+    "Každý krok má: nazev, text, volitelně pozor a pravniOdkaz.",
+    "Kam se jde dál: buď \"dalsi\": \"id_kroku\" (jeden další krok),",
+    "nebo \"vetve\": [ { \"popis\": \"text tlačítka\", \"dalsi\": \"id_kroku\" }, ... ] (větvení podle výsledku),",
+    "nebo \"konec\": true (poslední krok postupu).",
+    "ZADÁNÍ ČÍSLA: krok může mít \"vstup\": { \"nazev\": \"zkouska1\", \"popisek\": \"...\", \"jednotka\": \"‰\" }.",
+    "Hodnota se uloží pod jménem z \"nazev\" a pravidla se na ni pak odkazují.",
+    "AUTOMATICKÉ ROZHODNUTÍ: místo \"dalsi\" lze dát \"pravidla\": [ ... ]. Projdou se odshora, první splněné určí další krok.",
+    "  { \"podminka\": \"vsechny_do\", \"hodnoty\": [\"zkouska1\", \"zkouska2\"], \"mez\": 0.24, \"dalsi\": \"...\" } = všechny hodnoty jsou nejvýše 0,24 (včetně)",
+    "  { \"podminka\": \"v_rozmezi\", \"hodnoty\": [\"zkouska2\"], \"od\": 1.0, \"do\": 1.3, \"dalsi\": \"...\" } = hodnota je od 1,00 do 1,30 (obě meze včetně)",
+    "  { \"podminka\": \"rozdil_nad\", \"hodnoty\": [\"zkouska1\", \"zkouska2\"], \"procent\": 10, \"vztazeno_k\": \"druha\", \"dalsi\": \"...\" } = rozdíl je větší než 10 %",
+    "    (vztazeno_k: \"druha\" = z druhé uvedené (pozdější) hodnoty, \"prvni\" = z první, \"vyssi\" = z vyšší, \"nizsi\" = z nižší)",
+    "  { \"podminka\": \"nad\", \"hodnoty\": [\"posledni_zkouska\"], \"mez\": 1.0, \"dalsi\": \"...\" } = všechny hodnoty jsou větší než mez",
+    "  { \"podminka\": \"vzdy\", \"dalsi\": \"...\" } = platí vždy (dává se jako poslední)",
+    "  \"jednotka\": \"‰\" u kroku nebo tlačítka doplní jednotku do vysvětlení v seznamu hotových kroků.",
+    "  \"popis\" u pravidla je nepovinný text, který se ukáže v seznamu hotových kroků.",
+    "  Pravidlo, jehož hodnota ještě nebyla zadána (např. řidič zkoušku odmítl), se přeskočí.",
+    "\"take_jako\" ve \"vstup\" uloží číslo i pod druhým jménem – zde \"posledni_zkouska\" = vždy poslední provedená dechová zkouška.",
+    "ODPOČET: \"cekat_minut\": 5 u kroku zobrazí odpočet od dokončení předchozího kroku.",
+    "ÚKOLY: \"ukoly\": [ \"text\", \"text\", ... ] = seznam k odškrtnutí uvnitř jednoho kroku.",
+    "  Úkol může být i { \"text\": ..., \"skryt_kdyz\": {podmínka}, \"skryto_text\": \"co ukázat místo něj\" }.",
+    "  nebo { \"text\": ..., \"jen_kdyz\": {podmínka} } = úkol se ukáže jen tehdy, když podmínka platí.",
+    "PRÁVNÍ ODKAZ podle situace: \"pravniOdkaz\": [ { \"text\": ..., \"kdyz\": {podmínka} }, { \"text\": ... } ] – použije se první varianta, jejíž podmínka platí (poslední bez \"kdyz\" = jinak).",
+    "PŘÍZNAKY: tlačítko ve \"vetve\" může mít \"nastavit\": [\"odber_krve\"] – aplikace si zapamatuje, kterou cestou se šlo.",
+    "  Podmínka { \"podminka\": \"je_nastaveno\", \"priznak\": \"odber_krve\" } pak platí, když byl příznak nastaven.",
+    "  Použité příznaky: odber_krve (jakýkoli odběr krve), odber_na_zadost (řidič o odběr požádal), lekarske_vysetreni (výzva hlídky k vyšetření),",
+    "  odmitnuti (řidič odmítl vyšetření), trestny_cin (odmítnutí při 1,00–1,30 ‰).",
+    "  Návykové látky: test_pozitivni (pozitivní DrugWipe), kokain (pozitivní i na kokain – šedá zkumavka navíc).",
+    "  Tlačítko ve \"vetve\" může mít místo \"dalsi\" vlastní \"pravidla\"; pravidlo může mít i \"nastavit\".",
+    "  Podmínka { \"podminka\": \"zadano\", \"hodnoty\": [\"posledni_zkouska\"] } platí, když bylo číslo zadáno (zkouška proběhla).",
+    "V JSON se desetinná čísla píší s TEČKOU (0.24), v aplikaci se zadávají s čárkou.",
+    "Pozor na čárky: za posledním prvkem seznamu nebo objektu čárka NESMÍ být.",
+    "Po úpravě zvyšte číslo verze v souboru sw.js (např. kontrola-v1 -> kontrola-v2)."
+  ],
+  "scenare": [
+    {
+      "id": "alkohol",
+      "nazev": "Alkohol",
+      "popis": "Podezření na ovlivnění alkoholem",
+      "start": "zastaveni",
+      "kroky": {
+        "zastaveni": {
+          "nazev": "Zastavení vozidla, kontrola dokladů",
+          "text": "Zastavit vozidlo na bezpečném místě. Vyzvat řidiče k předložení dokladů (řidičský průkaz, osvědčení o registraci vozidla, doklad o pojištění - případně poskytnutí součinnosti ke ztotožnění).",
+          "pozor": "Dbát na vlastní bezpečnost a bezpečnost provozu.",
+          "pravniOdkaz": "§ 124 odst. 12 písm. b) zákona č. 361/2000 Sb.",
+          "dalsi": "vyzva_dech"
+        },
+        "vyzva_dech": {
+          "nazev": "Výzva k orientační dechové zkoušce",
+          "text": "Vyzvat řidiče k podrobení se orientační dechové zkoušce. Zkouška se provádí přístrojem Dräger Alcotest 7510.",
+          "pozor": "Dodržet čekací dobu a podmínky měření dle návodu přístroje.",
+          "pravniOdkaz": "povinnost řidiče podrobit se - § 5 odst. 1 písm. f) zákona č. 361/2000 Sb.",
+          "vetve": [
+            { "popis": "Řidič souhlasí", "dalsi": "zkouska1" },
+            { "popis": "Řidič odmítá", "dalsi": "lekarske_vysetreni" }
+          ]
+        },
+        "zkouska1": {
+          "nazev": "1. dechová zkouška",
+          "text": "Provést 1. orientační dechovou zkoušku a zapsat naměřenou hodnotu. [OVĚŘIT]",
+          "pozor": "Dodržet podmínky měření dle návodu přístroje. [OVĚŘIT]",
+          "vstup": { "nazev": "zkouska1", "popisek": "Výsledek 1. zkoušky", "jednotka": "‰", "take_jako": "posledni_zkouska" },
+          "pravidla": [
+            { "podminka": "vsechny_do", "hodnoty": ["zkouska1"], "mez": 0, "popis": "1. zkouška", "dalsi": "konec_negativni" },
+            { "podminka": "vzdy", "dalsi": "zkouska2" }
+          ]
+        },
+        "zkouska2": {
+          "nazev": "2. dechová zkouška",
+          "text": "Provést 2. orientační dechovou zkoušku (při pozitivní 1. zkoušce vždy) a zapsat naměřenou hodnotu. [OVĚŘIT]",
+          "pozor": "Mezi dechovými zkouškami vždy dodržet pauzu 5 minut. [OVĚŘIT]",
+          "cekat_minut": 5,
+          "vstup": { "nazev": "zkouska2", "popisek": "Výsledek 2. zkoušky", "jednotka": "‰", "take_jako": "posledni_zkouska" },
+          "pravidla": [
+            { "podminka": "vsechny_do", "hodnoty": ["zkouska1", "zkouska2"], "mez": 0.24, "popis": "1. i 2. zkouška", "dalsi": "dotaz_poziti" },
+            { "podminka": "rozdil_nad", "hodnoty": ["zkouska1", "zkouska2"], "procent": 10, "vztazeno_k": "druha", "popis": "Rozdíl 1. a 2. zkoušky (z hodnoty 2.)", "dalsi": "zkouska3" },
+            { "podminka": "v_rozmezi", "hodnoty": ["zkouska2"], "od": 1.0, "do": 1.3, "popis": "2. zkouška", "dalsi": "lekarske_vysetreni" },
+            { "podminka": "vzdy", "dalsi": "pouceni_odber" }
+          ]
+        },
+        "zkouska3": {
+          "nazev": "3. dechová zkouška",
+          "text": "Rozdíl 1. a 2. zkoušky je větší než 10 %. Provést 3. orientační dechovou zkoušku a zapsat naměřenou hodnotu. [OVĚŘIT]",
+          "pozor": "Mezi dechovými zkouškami vždy dodržet pauzu 5 minut. [OVĚŘIT]",
+          "cekat_minut": 5,
+          "vstup": { "nazev": "zkouska3", "popisek": "Výsledek 3. zkoušky", "jednotka": "‰", "take_jako": "posledni_zkouska" },
+          "pravidla": [
+            { "podminka": "rozdil_nad", "hodnoty": ["zkouska2", "zkouska3"], "procent": 10, "vztazeno_k": "druha", "popis": "Rozdíl 2. a 3. zkoušky (z hodnoty 3.)", "dalsi": "lekarske_vysetreni" },
+            { "podminka": "v_rozmezi", "hodnoty": ["zkouska3"], "od": 1.0, "do": 1.3, "popis": "3. zkouška", "dalsi": "lekarske_vysetreni" },
+            { "podminka": "vsechny_do", "hodnoty": ["zkouska3"], "mez": 0.24, "popis": "3. zkouška", "dalsi": "dotaz_poziti" },
+            { "podminka": "vzdy", "dalsi": "pouceni_odber" }
+          ]
+        },
+        "dotaz_poziti": {
+          "nazev": "Dotaz na požití alkoholu",
+          "text": "Výsledek dechových zkoušek je do 0,24 ‰ (včetně). Zeptat se řidiče, zda před jízdou nebo během ní požil alkoholický nápoj.",
+          "pozor": "Pokud uvede, že nepil, nikdy nejde o přestupek – pouze číslo jednací. Odpověď zaznamenat.",
+          "vetve": [
+            { "popis": "Nepožil", "dalsi": "konec_cj" },
+            { "popis": "Přiznal požití", "dalsi": "pouceni_odber" }
+          ]
+        },
+        "konec_cj": {
+          "nazev": "Záznam pod číslem jednacím",
+          "text": "Výsledek do 0,24 ‰ a řidič požití nepřiznal – nejde o přestupek. Věc zaznamenat pod číslem jednacím. Postup ještě doplníme.",
+          "pravniOdkaz": "Doplnit. [OVĚŘIT]",
+          "konec": true
+        },
+        "pouceni_odber": {
+          "nazev": "Poučení, fotodokumentace, tisk zkoušek, spolujezdci",
+          "ukoly": [
+            "Poučit řidiče o možnosti požádat o odběr krve na vlastní náklady.",
+            "Fotodokumentace: řidič s vozidlem, doklady.",
+            "Vytisknout a vyplnit všechny provedené dechové zkoušky.",
+            "Ztotožnit spolujezdce (svědci události), pokud jsou ve vozidle."
+          ],
+          "pozor": "Poskytnutí poučení a odpověď řidiče zaznamenat na kameru.",
+          "pravniOdkaz": "Doplnit. [OVĚŘIT]",
+          "vetve": [
+            { "popis": "Řidič odběr nežádá", "dalsi": "formulare_na_miste" },
+            { "popis": "Řidič žádá odběr krve", "dalsi": "odber_na_zadost", "nastavit": ["odber_krve", "odber_na_zadost"] }
+          ]
+        },
+        "odber_na_zadost": {
+          "nazev": "Odběr krve na žádost řidiče",
+          "ukoly": [
+            "Před odběrem vyplnit „Protokol o lékařském vyšetření při ovlivnění alkoholem“.",
+            "Zajistit odběr krve na žádost řidiče."
+          ],
+          "pozor": "Jde POUZE o odběr krve, nikoliv o celé lékařské vyšetření! Nevyplňuje se „Žádost o vyšetření osoby ve zdravotnickém zařízení (Příloha k faktuře)“ – nemocnice fakturuje přímo osobě, která o odběr žádala.",
+          "pravniOdkaz": "Doplnit. [OVĚŘIT]",
+          "dalsi": "formulare_na_miste"
+        },
+        "lekarske_provedeni": {
+          "nazev": "Lékařské vyšetření s odběrem krve",
+          "ukoly": [
+            "Před vyšetřením vyplnit „Protokol o lékařském vyšetření při ovlivnění alkoholem“.",
+            "Zajistit odborné lékařské vyšetření spojené s odběrem krve.",
+            "V nemocnici vyplnit „Žádost o vyšetření osoby ve zdravotnickém zařízení – Příloha k faktuře“."
+          ],
+          "pravniOdkaz": "Doplnit. [OVĚŘIT]",
+          "dalsi": "foto_tisk"
+        },
+        "foto_tisk": {
+          "nazev": "Fotodokumentace, tisk zkoušek, spolujezdci",
+          "ukoly": [
+            "Fotodokumentace: řidič s vozidlem, doklady.",
+            {
+              "text": "Vytisknout a vyplnit všechny provedené dechové zkoušky.",
+              "jen_kdyz": { "podminka": "zadano", "hodnoty": ["posledni_zkouska"] },
+              "skryto_text": "Řidič odmítl dechovou zkoušku – dechové zkoušky se netisknou."
+            },
+            "Ztotožnit spolujezdce (svědci události), pokud jsou ve vozidle."
+          ],
+          "dalsi": "formulare_na_miste"
+        },
+        "formulare_na_miste": {
+          "nazev": "Formuláře na místě",
+          "ukoly": [
+            "Vyplnit „Oznámení přestupku alkohol/toxi“.",
+            "Vyplnit „Poučení řidiče podle § 13 zákona o PČR“.",
+            {
+              "text": "Nadepsat krabičku pro odebrané vzorky.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            }
+          ],
+          "pozor": "Oba formuláře nechat podepsat řidičem z obou stran.",
+          "pravniOdkaz": [
+            { "text": "Přestupek podle § 125c odst. 1 písm. d) zákona č. 361/2000 Sb. (odmítnutí vyšetření)", "kdyz": { "podminka": "je_nastaveno", "priznak": "odmitnuti" } },
+            { "text": "Přestupek podle § 125c odst. 1 písm. c) zákona č. 361/2000 Sb." }
+          ],
+          "dalsi": "zabraneni_jizde"
+        },
+        "konec_negativni": {
+          "nazev": "Výsledek negativní – konec kontroly",
+          "text": "Zkouška negativní (0,00 ‰). Kontrolu ukončit, případně pokračovat v běžné kontrole. [OVĚŘIT]",
+          "konec": true
+        },
+        "lekarske_vysetreni": {
+          "nazev": "Výzva k odbornému lékařskému vyšetření",
+          "text": "Řidič odmítl dechovou zkoušku, nebo je rozdíl 2. a 3. zkoušky větší než 10 %, nebo je poslední hodnota v rozmezí 1,00–1,30 ‰ (hranice přestupku a trestného činu). Vyzvat řidiče k odbornému lékařskému vyšetření spojenému s odběrem krve.",
+          "pozor": "Při výsledku 1,00–1,30 ‰ nejde při odmítnutí o přestupek odmítnutí, ale o TRESTNÝ ČIN – aplikace to pozná sama.",
+          "pravniOdkaz": "§ 5 odst. 1 písm. f) zákona č. 361/2000 Sb. ve spojení s § 20–22 zákona č. 65/2017 Sb., o ochraně zdraví před škodlivými účinky návykových látek. [OVĚŘIT]",
+          "vetve": [
+            { "popis": "Řidič souhlasí", "dalsi": "lekarske_provedeni", "nastavit": ["odber_krve", "lekarske_vysetreni"] },
+            {
+              "popis": "Řidič odmítá",
+              "jednotka": "‰",
+              "pravidla": [
+                { "podminka": "v_rozmezi", "hodnoty": ["posledni_zkouska"], "od": 1.0, "do": 1.3, "popis": "Poslední zkouška", "dalsi": "foto_tisk", "nastavit": ["trestny_cin"] },
+                { "podminka": "vzdy", "dalsi": "pouceni_odmitnuti", "nastavit": ["odmitnuti"] }
+              ]
+            }
+          ]
+        },
+        "pouceni_odmitnuti": {
+          "nazev": "Poučení o následcích odmítnutí",
+          "text": "Poučit řidiče o právních následcích odmítnutí vyšetření. Dopouští se přestupku. Odmítnutí zaznamenat na kameru.",
+          "pravniOdkaz": "Jedná se o přestupek podle § 125c odst. 1 písm. d) zákona č. 361/2000 Sb.",
+          "dalsi": "foto_tisk"
+        },
+        "zabraneni_jizde": {
+          "nazev": "Zabránění v jízdě, zadržení ŘP",
+          "ukoly": [
+            "Zabránit řidiči v pokračování v jízdě. VOLITELNÉ",
+            {
+              "text": "Zadržet řidičský průkaz a sepsat „Potvrzení o zadržení řidičského průkazu“, případně „Prohlášení ŘP za zadržený“ (pokud jej řidič fyzicky nepředloží). Propisovací formulář: originál dostane řidič, dva výtisky si ponechá policista.",
+              "skryt_kdyz": { "podminka": "vsechny_do", "hodnoty": ["posledni_zkouska"], "mez": 0.30 },
+              "skryto_text": "Poslední zkouška do 0,30 ‰ – řidičský průkaz se nezadržuje."
+            }
+          ],
+          "pozor": "Zakázat další jízdu. Řidič by neměl pokračovat.",
+          "pravniOdkaz": "§ 118a a § 118b z.č. 361/2000 Sb.",
+          "pravidla": [
+            { "podminka": "je_nastaveno", "priznak": "odmitnuti", "popis": "Řidič odmítl vyšetření", "dalsi": "etr_odmitnuti" },
+            { "podminka": "je_nastaveno", "priznak": "trestny_cin", "popis": "Odmítnutí při 1,00–1,30 ‰ – TRESTNÝ ČIN", "dalsi": "etr_trestny_cin" },
+            { "podminka": "nad", "hodnoty": ["posledni_zkouska"], "mez": 1.0, "popis": "Hranice trestného činu – poslední zkouška", "dalsi": "etr_trestny_cin" },
+            { "podminka": "vzdy", "dalsi": "etr_prestupek" }
+          ],
+          "jednotka": "‰"
+        },
+        "etr_trestny_cin": {
+          "nazev": "Evidence v ETŘ – trestný čin",
+          "ukoly": [
+            "Založit číslo jednací TČ.",
+            "Sepsat záznam o zahájení úkonů trestního řízení – § 274 odst. 1 TZ.",
+            "Naskenovat formuláře vyplněné na místě kontroly a vložit do ETŘ (Oznámení přestupku, poučení, dechové zkoušky, potvrzení o zadržení ŘP – pokud bylo sepsáno).",
+            {
+              "text": "Naskenovat a vložit do ETŘ Protokol o lékařském vyšetření při ovlivnění alkoholem.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            "Sepsat úřední záznam hlídky a úřední záznam o kontrole řidiče pod vlivem alkoholu/toxi.",
+            "Vytvořit náčrtek – trasu jízdy.",
+            "Vytvořit fotografickou (a video) dokumentaci.",
+            {
+              "text": "Sepsat oznámení o zadržení řidičského průkazu (pověřená obec a registr řidičů).",
+              "skryt_kdyz": { "podminka": "vsechny_do", "hodnoty": ["posledni_zkouska"], "mez": 0.30 },
+              "skryto_text": "ŘP nebyl zadržen – oznámení o zadržení ŘP se nesepisuje."
+            },
+            {
+              "text": "Naskenovat a vložit do ETŘ dokumenty k přístroji Dräger (Ověřovací list, Kalibrační protokol, Potvrzení o zkoušce – pokud je).",
+              "jen_kdyz": { "podminka": "zadano", "hodnoty": ["posledni_zkouska"] }
+            },
+            {
+              "text": "Sepsat žádost o vyšetření osoby ve zdravotnickém zařízení.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Vytvořit velkou obálku a vložit do ní krabičku s odebranými vzorky, protokol o lékařském vyšetření a žádost o vyšetření osoby ve zdrav. zařízení – uchovat v lednici.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Zadat pohledávku za převoz.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Vytvořit spolupráci s ekonomickým pro vymáhání pohledávky.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            "Zařadit do události (svodka).",
+            "Bude konáno ZPŘ."
+          ],
+          "pravniOdkaz": "§ 274 odst. 1 zákona č. 40/2009 Sb., trestní zákoník.",
+          "dalsi": "konec_hotovo"
+        },
+        "etr_odmitnuti": {
+          "nazev": "Evidence v ETŘ – odmítnutí vyšetření",
+          "ukoly": [
+            "Založit číslo jednací PŘ.",
+            "Naskenovat formuláře vyplněné na místě kontroly a vložit do ETŘ (Oznámení přestupku, poučení, dechové zkoušky – pokud byly provedeny, potvrzení o zadržení ŘP).",
+            "Sepsat úřední záznam hlídky a úřední záznam o kontrole řidiče pod vlivem alkoholu/toxi.",
+            "Vytvořit fotografickou (a video) dokumentaci.",
+            "Sepsat oznámení o zadržení řidičského průkazu (pověřená obec a registr řidičů).",
+            {
+              "text": "Naskenovat a vložit do ETŘ dokumenty k přístroji Dräger (Ověřovací list, Kalibrační protokol, Potvrzení o zkoušce – pokud je).",
+              "jen_kdyz": { "podminka": "zadano", "hodnoty": ["posledni_zkouska"] }
+            },
+            "Vytvořit elektronické oznámení přestupku."
+          ],
+          "pravniOdkaz": "Jedná se o přestupek podle § 125c odst. 1 písm. d) zákona č. 361/2000 Sb.",
+          "dalsi": "konec_hotovo"
+        },
+        "etr_prestupek": {
+          "nazev": "Evidence v ETŘ – přestupek",
+          "ukoly": [
+            "Založit číslo jednací PŘ.",
+            "Naskenovat formuláře vyplněné na místě kontroly a vložit do ETŘ (Oznámení přestupku, poučení, dechové zkoušky, potvrzení o zadržení ŘP – pokud bylo sepsáno).",
+            {
+              "text": "Naskenovat a vložit do ETŘ Protokol o lékařském vyšetření při ovlivnění alkoholem.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            "Sepsat úřední záznam hlídky a úřední záznam o kontrole řidiče pod vlivem alkoholu/toxi.",
+            "Vytvořit fotografickou (a video) dokumentaci.",
+            {
+              "text": "Sepsat oznámení o zadržení řidičského průkazu (pověřená obec a registr řidičů).",
+              "skryt_kdyz": { "podminka": "vsechny_do", "hodnoty": ["posledni_zkouska"], "mez": 0.30 },
+              "skryto_text": "ŘP nebyl zadržen – oznámení o zadržení ŘP se nesepisuje."
+            },
+            "Naskenovat a vložit do ETŘ dokumenty k přístroji Dräger (Ověřovací list, Kalibrační protokol, Potvrzení o zkoušce – pokud je).",
+            {
+              "text": "Sepsat žádost o vyšetření osoby ve zdravotnickém zařízení.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Vytvořit velkou obálku a vložit do ní krabičku s odebranými vzorky, protokol o lékařském vyšetření a žádost o vyšetření osoby ve zdrav. zařízení – uchovat v lednici.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Zadat pohledávku za převoz.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Vytvořit spolupráci s ekonomickým pro vymáhání pohledávky.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Vytvořit elektronické oznámení přestupku.",
+              "skryt_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" },
+              "skryto_text": "Elektronické oznámení přestupku se zatím nevytváří – čeká se na výsledek krve."
+            }
+          ],
+          "pravniOdkaz": "Jedná se o přestupek podle § 125c odst. 1 písm. c) zákona č. 361/2000 Sb.",
+          "dalsi": "konec_hotovo"
+        },
+        "konec_hotovo": {
+          "nazev": "Postup dokončen",
+          "text": "Všechny kroky jsou hotové. Zkontrolujte úplnost dokumentace. [OVĚŘIT]",
+          "konec": true
+        }
+      }
+    },
+    {
+      "id": "navykove_latky",
+      "nazev": "Návykové látky",
+      "popis": "Podezření na ovlivnění drogami",
+      "start": "zastaveni",
+      "kroky": {
+        "zastaveni": {
+          "nazev": "Zastavení vozidla, kontrola dokladů",
+          "text": "Zastavit vozidlo na bezpečném místě. Vyzvat řidiče k předložení dokladů (řidičský průkaz, osvědčení o registraci vozidla, doklad o pojištění - případně poskytnutí součinnosti ke ztotožnění).",
+          "pozor": "Dbát na vlastní bezpečnost a bezpečnost provozu.",
+          "pravniOdkaz": "§ 124 odst. 12 písm. b) zákona č. 361/2000 Sb.",
+          "dalsi": "test_drugwipe"
+        },
+        "test_drugwipe": {
+          "nazev": "Orientační test DrugWipe 5SP",
+          "text": "Při podezření na ovlivnění jinou návykovou látkou vyzvat řidiče k orientačnímu testu DrugWipe 5SP.",
+          "pozor": "Poučit řidiče o místě, kde bude test po dobu vyhodnocení uložený, aby ho mohl celou dobu mít na očích (pokud chce).",
+          "pravniOdkaz": "povinnost řidiče podrobit se - § 5 odst. 1 písm. g) zákona č. 361/2000 Sb.",
+          "vetve": [
+            { "popis": "Pozitivní", "dalsi": "lekarske_vysetreni", "nastavit": ["test_pozitivni"] },
+            { "popis": "Pozitivní – i na kokain", "dalsi": "lekarske_vysetreni", "nastavit": ["test_pozitivni", "kokain"] },
+            { "popis": "Řidič test odmítá", "dalsi": "lekarske_vysetreni" }
+          ]
+        },
+        "lekarske_vysetreni": {
+          "nazev": "Výzva k odbornému lékařskému vyšetření",
+          "text": "Vyzvat řidiče k odbornému lékařskému vyšetření spojenému s odběrem krve a moči.",
+          "pozor": "Výzvu a odpověď řidiče zaznamenat na kameru.",
+          "pravniOdkaz": "§ 5 odst. 1 písm. g) zákona č. 361/2000 Sb. ve spojení s § 20–22 zákona č. 65/2017 Sb., o ochraně zdraví před škodlivými účinky návykových látek. [OVĚŘIT]",
+          "vetve": [
+            { "popis": "Řidič souhlasí", "dalsi": "foto_spolujezdci", "nastavit": ["odber_krve", "lekarske_vysetreni"] },
+            { "popis": "Řidič odmítá", "dalsi": "pouceni_odmitnuti", "nastavit": ["odmitnuti"] }
+          ]
+        },
+        "pouceni_odmitnuti": {
+          "nazev": "Poučení o následcích odmítnutí",
+          "text": "Poučit řidiče o právních následcích odmítnutí vyšetření. Dopouští se přestupku. Odmítnutí zaznamenat na kameru.",
+          "pravniOdkaz": "Jedná se o přestupek podle § 125c odst. 1 písm. d) zákona č. 361/2000 Sb.",
+          "dalsi": "foto_spolujezdci"
+        },
+        "foto_spolujezdci": {
+          "nazev": "Fotodokumentace, spolujezdci",
+          "ukoly": [
+            {
+              "text": "Fotodokumentace: řidič s vozidlem, pozitivní test DrugWipe 5SP s doklady (pokud je řidič předložil).",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "test_pozitivni" }
+            },
+            {
+              "text": "Fotodokumentace: řidič s vozidlem, doklady (pokud je řidič předložil).",
+              "skryt_kdyz": { "podminka": "je_nastaveno", "priznak": "test_pozitivni" }
+            },
+            "Ztotožnit spolujezdce (svědci události), pokud jsou ve vozidle."
+          ],
+          "pravidla": [
+            { "podminka": "je_nastaveno", "priznak": "lekarske_vysetreni", "popis": "Řidič souhlasí s vyšetřením", "dalsi": "lekarske_provedeni" },
+            { "podminka": "vzdy", "dalsi": "formulare_na_miste" }
+          ]
+        },
+        "lekarske_provedeni": {
+          "nazev": "Lékařské a toxikologické vyšetření",
+          "ukoly": [
+            "Před vyšetřením sepsat „Protokol o lékařském a toxikologickém vyšetření při podezření z ovlivnění návykovou látkou“.",
+            "Zajistit odborné lékařské vyšetření spojené s odběrem krve a moči.",
+            "Odebrat 2 zkumavky krve a 1 zkumavku moči.",
+            {
+              "text": "Pozitivní na kokain – odebrat navíc 1 ŠEDOU zkumavku krve.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "kokain" }
+            },
+            "V nemocnici vyplnit „Žádost o vyšetření osoby ve zdravotnickém zařízení (Příloha k faktuře)“."
+          ],
+          "pozor": "Odebírají se 2 zkumavky krve a 1 zkumavka moči. Při pozitivitě na kokain navíc 1 šedá zkumavka krve.",
+          "dalsi": "formulare_na_miste"
+        },
+        "formulare_na_miste": {
+          "nazev": "Formuláře na místě",
+          "ukoly": [
+            "Vyplnit „Oznámení přestupku alkohol/toxi“.",
+            "Vyplnit „Poučení řidiče podle § 13 zákona o PČR“.",
+            {
+              "text": "Nadepsat krabičku pro odebrané vzorky.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            }
+          ],
+          "pozor": "Oba formuláře nechat podepsat řidičem z obou stran.",
+          "pravniOdkaz": [
+            { "text": "Přestupek podle § 125c odst. 1 písm. d) zákona č. 361/2000 Sb. (odmítnutí vyšetření)", "kdyz": { "podminka": "je_nastaveno", "priznak": "odmitnuti" } },
+            { "text": "Přestupek podle § 125c odst. 1 písm. c) zákona č. 361/2000 Sb." }
+          ],
+          "dalsi": "zabraneni_jizde"
+        },
+        "zabraneni_jizde": {
+          "nazev": "Zabránění v jízdě, zadržení ŘP",
+          "ukoly": [
+            "Zabránit řidiči v pokračování v jízdě. VOLITELNÉ",
+            {
+              "text": "Zadržet řidičský průkaz – VOLITELNÉ (na uvážení policisty). Pokud ano, sepsat „Potvrzení o zadržení řidičského průkazu“, případně „Prohlášení ŘP za zadržený“. Propisovací formulář: originál dostane řidič, dva výtisky si ponechá policista.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "lekarske_vysetreni" }
+            },
+            {
+              "text": "Zadržet řidičský průkaz a sepsat „Potvrzení o zadržení řidičského průkazu“, případně „Prohlášení ŘP za zadržený“ (pokud jej řidič fyzicky nepředloží). Propisovací formulář: originál dostane řidič, dva výtisky si ponechá policista.",
+              "skryt_kdyz": { "podminka": "je_nastaveno", "priznak": "lekarske_vysetreni" }
+            }
+          ],
+          "pozor": "Zakázat další jízdu. Řidič by neměl pokračovat.",
+          "pravniOdkaz": "§ 118a a § 118b z.č. 361/2000 Sb.",
+          "pravidla": [
+            { "podminka": "je_nastaveno", "priznak": "odmitnuti", "popis": "Řidič odmítl vyšetření", "dalsi": "etr_odmitnuti" },
+            { "podminka": "vzdy", "dalsi": "etr_prestupek" }
+          ]
+        },
+        "etr_odmitnuti": {
+          "nazev": "Evidence v ETŘ – odmítnutí vyšetření",
+          "ukoly": [
+            "Založit číslo jednací PŘ.",
+            "Naskenovat formuláře vyplněné na místě kontroly a vložit do ETŘ (Oznámení přestupku, poučení, potvrzení o zadržení ŘP).",
+            "Sepsat úřední záznam hlídky a úřední záznam o kontrole řidiče pod vlivem alkoholu/toxi.",
+            "Vytvořit fotografickou (a video) dokumentaci.",
+            "Sepsat oznámení o zadržení řidičského průkazu (pověřená obec a registr řidičů).",
+            "Vytvořit elektronické oznámení přestupku."
+          ],
+          "pravniOdkaz": "Jedná se o přestupek podle § 125c odst. 1 písm. d) zákona č. 361/2000 Sb.",
+          "dalsi": "konec_hotovo"
+        },
+        "etr_prestupek": {
+          "nazev": "Evidence v ETŘ – přestupek",
+          "ukoly": [
+            "Založit číslo jednací PŘ.",
+            "Naskenovat formuláře vyplněné na místě kontroly a vložit do ETŘ (Oznámení přestupku, poučení, potvrzení o zadržení ŘP – pokud bylo sepsáno).",
+            {
+              "text": "Naskenovat a vložit do ETŘ Protokol o lékařském a toxikologickém vyšetření při podezření z ovlivnění návykovou látkou.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            "Sepsat úřední záznam hlídky a úřední záznam o kontrole řidiče pod vlivem alkoholu/toxi.",
+            "Vytvořit fotografickou (a video) dokumentaci.",
+            "Sepsat oznámení o zadržení řidičského průkazu (pověřená obec a registr řidičů) – pokud byl ŘP zadržen.",
+            {
+              "text": "Sepsat žádost o vyšetření osoby ve zdravotnickém zařízení.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Vytvořit velkou obálku a vložit do ní krabičku s odebranými vzorky, protokol o lékařském a toxikologickém vyšetření a žádost o vyšetření osoby ve zdrav. zařízení – uchovat v lednici.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Zadat pohledávku za převoz.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Vytvořit spolupráci s ekonomickým pro vymáhání pohledávky.",
+              "jen_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" }
+            },
+            {
+              "text": "Vytvořit elektronické oznámení přestupku.",
+              "skryt_kdyz": { "podminka": "je_nastaveno", "priznak": "odber_krve" },
+              "skryto_text": "Elektronické oznámení přestupku se zatím nevytváří – čeká se na výsledek krve a moči."
+            }
+          ],
+          "pravniOdkaz": "Jedná se o přestupek podle § 125c odst. 1 písm. c) zákona č. 361/2000 Sb.",
+          "dalsi": "konec_hotovo"
+        },
+        "konec_hotovo": {
+          "nazev": "Postup dokončen",
+          "text": "Všechny kroky jsou hotové. Zkontrolujte úplnost dokumentace. [OVĚŘIT]",
+          "konec": true
+        }
+      }
+    }
+  ]
+}

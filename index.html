@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Kontrola řidiče – cizinci</title>
+  <meta name="claude:search" content="Mobilní checklist postupu při silniční kontrole řidiče na alkohol a návykové látky. Uživatel prochází kroky, zapisuje výsledky dechových zkoušek a aplikace podle nich určí další postup. Velká tlačítka, tmavý režim, odškrtávací úkoly.">
+
+  <meta name="description" content="Checklist postupu při kontrole řidiče na alkohol a návykové látky">
+  <meta name="theme-color" content="#11151c">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="lista">
+    <button id="tlacitko-domu" class="tlacitko-ikona" type="button" aria-label="Zpět na výběr scénáře" hidden>‹</button>
+    <h1 id="nadpis">Kontrola řidiče – cizinci</h1>
+    <button id="tlacitko-motiv" class="tlacitko-ikona" type="button" aria-label="Přepnout světlý / tmavý režim">☀</button>
+  </header>
+
+  <main id="obsah">
+    <p class="info">Načítám…</p>
+  </main>
+
+  <dialog id="dialog-potvrzeni">
+    <p id="dialog-text">Opravdu?</p>
+    <div class="dialog-tlacitka">
+      <button id="dialog-ne" class="tlacitko tlacitko-vedlejsi" type="button">Ne</button>
+      <button id="dialog-ano" class="tlacitko tlacitko-nebezpeci" type="button">Ano</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

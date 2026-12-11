@@ -1,0 +1,333 @@
+/* ===== Barvy: tmavý režim (výchozí) ===== */
+:root {
+  --pozadi: #11151c;
+  --karta: #1c222d;
+  --karta-hotovo: #161b23;
+  --text: #f1f4f8;
+  --text-tlumeny: #9aa6b8;
+  --okraj: #2e3747;
+  --hlavni: #3d8bfd;
+  --hlavni-text: #ffffff;
+  --uspech: #2fb36d;
+  --pozor-pozadi: #3a2a0a;
+  --pozor-okraj: #f0a417;
+  --nebezpeci: #e5484d;
+}
+
+/* ===== Barvy: světlý režim ===== */
+:root[data-theme="light"] {
+  --pozadi: #f3f5f8;
+  --karta: #ffffff;
+  --karta-hotovo: #eaedf2;
+  --text: #0f1720;
+  --text-tlumeny: #4f5b6b;
+  --okraj: #cdd4de;
+  --hlavni: #0b5ed7;
+  --hlavni-text: #ffffff;
+  --uspech: #157f46;
+  --pozor-pozadi: #fff4dc;
+  --pozor-okraj: #c27c00;
+  --nebezpeci: #c62828;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 20px; } /* základní velké písmo */
+
+body {
+  margin: 0;
+  background: var(--pozadi);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== Horní lišta ===== */
+.lista {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  background: var(--karta);
+  border-bottom: 1px solid var(--okraj);
+}
+.lista h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* ===== Tlačítka (velká, pro rukavice) ===== */
+.tlacitko {
+  display: block;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.8rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 0.8rem;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--hlavni);
+  color: var(--hlavni-text);
+}
+.tlacitko:active { transform: scale(0.98); filter: brightness(1.15); }
+.tlacitko + .tlacitko { margin-top: 0.75rem; }
+.tlacitko-vedlejsi { background: transparent; color: var(--text); border-color: var(--okraj); }
+.tlacitko-nebezpeci { background: var(--nebezpeci); color: #fff; }
+.tlacitko-uspech { background: var(--uspech); color: #fff; }
+
+.tlacitko-ikona {
+  width: 3.2rem;
+  height: 3.2rem;
+  flex: none;
+  border: 2px solid var(--okraj);
+  border-radius: 0.8rem;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+/* ===== Úvodní obrazovka ===== */
+.scenar {
+  text-align: left;
+  min-height: 5.5rem;
+}
+.scenar small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.info { color: var(--text-tlumeny); }
+
+/* ===== Ukazatel postupu ===== */
+.postup { margin-bottom: 1rem; }
+.postup-text { font-weight: 700; margin-bottom: 0.4rem; }
+.postup-pruh {
+  height: 0.9rem;
+  border-radius: 1rem;
+  background: var(--okraj);
+  overflow: hidden;
+}
+.postup-pruh div {
+  height: 100%;
+  background: var(--uspech);
+  transition: width 0.3s;
+}
+
+/* ===== Karta kroku ===== */
+.krok {
+  background: var(--karta);
+  border: 2px solid var(--hlavni);
+  border-radius: 1rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+.krok h2 { margin: 0 0 0.5rem; font-size: 1.35rem; }
+.krok p { margin: 0 0 1rem; }
+
+.pozor {
+  background: var(--pozor-pozadi);
+  border-left: 6px solid var(--pozor-okraj);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 1rem;
+}
+.pravni {
+  font-size: 0.9rem;
+  color: var(--text-tlumeny);
+  border-top: 1px dashed var(--okraj);
+  padding-top: 0.6rem;
+  margin-bottom: 1rem;
+}
+.stitek { font-weight: 700; }
+
+/* ===== Odpočet čekací doby ===== */
+.odpocet {
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 0.6rem;
+  padding: 0.6rem;
+  margin-bottom: 1rem;
+}
+.odpocet-ceka { background: var(--pozor-pozadi); border: 2px solid var(--pozor-okraj); }
+.odpocet-hotovo { color: var(--uspech); border: 2px solid var(--uspech); }
+
+/* ===== Zadání čísla ===== */
+.vstup-popisek { display: block; font-weight: 700; margin-bottom: 0.4rem; }
+.vstup-radek { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.vstup-cislo {
+  flex: 1;
+  min-width: 0;
+  min-height: 4.5rem;
+  padding: 0.5rem;
+  border: 2px solid var(--okraj);
+  border-radius: 0.8rem;
+  background: var(--pozadi);
+  color: var(--text);
+  font: inherit;
+  font-size: 2.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+.vstup-cislo:focus { outline: none; border-color: var(--hlavni); }
+.vstup-jednotka { font-size: 1.6rem; font-weight: 700; }
+.vstup-chyba { color: var(--nebezpeci); font-weight: 700; margin-bottom: 1rem; }
+
+/* ===== Úkoly k odškrtnutí uvnitř kroku ===== */
+.ukoly { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+.ukol {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--okraj);
+  border-radius: 0.8rem;
+  background: var(--pozadi);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ukol-znacka {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 3px solid var(--text-tlumeny);
+  border-radius: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+.ukol-hotovo { border-color: var(--uspech); }
+.ukol-hotovo .ukol-znacka { background: var(--uspech); border-color: var(--uspech); color: #fff; }
+.ukol-hotovo .ukol-text { color: var(--text-tlumeny); text-decoration: line-through; }
+.ukol-skryty { cursor: default; border-style: dashed; color: var(--text-tlumeny); font-style: italic; }
+
+/* ===== Hotové kroky (sbalovací lišta) ===== */
+.hotove summary {
+  min-height: 3.2rem;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  border: 2px solid var(--okraj);
+  border-radius: 0.8rem;
+  color: var(--text-tlumeny);
+  font-weight: 700;
+  cursor: pointer;
+}
+.hotove summary::before { content: '▸'; margin-right: 0.6rem; }
+.hotove[open] summary::before { content: '▾'; }
+.hotove[open] summary { margin-bottom: 0.6rem; }
+.hotove ol { list-style: none; margin: 0; padding: 0; }
+.hotove li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  background: var(--karta-hotovo);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.5rem;
+}
+.fajfka { color: var(--uspech); font-weight: 900; font-size: 1.2rem; line-height: 1.2; }
+.volba { display: block; font-size: 0.85rem; color: var(--text-tlumeny); }
+
+/* ===== Spodní lišta (na dosah palce) ===== */
+.spodni {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background: var(--karta);
+  border-top: 1px solid var(--okraj);
+}
+.spodni .tlacitko { margin: 0; max-width: 38rem; margin-inline: auto; }
+.spodni-popis { font-weight: 700; color: var(--text-tlumeny); text-align: center; }
+
+/* Řádek vedlejších tlačítek pod kartou */
+.radek { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+.radek .tlacitko { margin: 0; font-size: 1rem; }
+.tlacitko:disabled { opacity: 0.35; cursor: default; }
+.tlacitko-cervene { color: var(--nebezpeci); border-color: var(--nebezpeci); }
+
+/* ===== Potvrzovací okno ===== */
+dialog {
+  width: min(90vw, 26rem);
+  border: 2px solid var(--okraj);
+  border-radius: 1rem;
+  background: var(--karta);
+  color: var(--text);
+  padding: 1.25rem;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+#dialog-text { font-size: 1.2rem; font-weight: 700; margin-top: 0; }
+.dialog-tlacitka { display: flex; gap: 0.75rem; }
+.dialog-tlacitka .tlacitko { margin: 0; }
+
+/* ===== Vyhledávač přestupků ===== */
+.hledat-pole {
+  width: 100%;
+  min-height: 3.6rem;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1rem;
+  border: 2px solid var(--okraj);
+  border-radius: 0.8rem;
+  background: var(--karta);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.2rem;
+}
+.hledat-pole:focus { outline: none; border-color: var(--hlavni); }
+.prestupek {
+  background: var(--karta);
+  border: 2px solid var(--okraj);
+  border-radius: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.prestupek h2 { margin: 0 0 0.4rem; font-size: 1.2rem; }
+.prestupek p { margin: 0 0 0.8rem; }
+.prestupek .pozor { margin: 0.8rem 0 0; }
+.prestupek-radek { display: flex; flex-wrap: wrap; gap: 0 0.5rem; padding: 0.3rem 0; border-top: 1px dashed var(--okraj); }
+.prestupek-radek .stitek { min-width: 9.5rem; }
+.prestupek-prikaz { color: var(--uspech); font-weight: 700; font-size: 1.1rem; }
+.prestupek-nelze { color: var(--nebezpeci); font-weight: 700; }
+.znacky { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }
+.znacka { margin: 0; width: 6.2rem; text-align: center; }
+.znacka img {
+  display: block;
+  width: 5rem;
+  height: 5rem;
+  object-fit: contain;
+  margin: 0 auto 0.2rem;
+  background: #fff;          /* značky jsou kreslené na bílém – i v tmavém režimu */
+  border-radius: 0.5rem;
+  padding: 0.25rem;
+}
+.znacka figcaption { font-size: 0.7rem; line-height: 1.2; color: var(--text-tlumeny); }
