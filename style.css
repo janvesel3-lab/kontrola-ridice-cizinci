@@ -313,7 +313,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 }
 .prestupek h2 { margin: 0 0 0.4rem; font-size: 1.2rem; }
 .prestupek p { margin: 0 0 0.8rem; }
-.prestupek .pozor { margin: 0.8rem 0 0; }
+.prestupek .pozor { margin: 0.8rem 0 0; white-space: pre-line; }
 .prestupek-radek { display: flex; flex-wrap: wrap; gap: 0 0.5rem; padding: 0.3rem 0; border-top: 1px dashed var(--okraj); }
 .prestupek-radek .stitek { min-width: 9.5rem; }
 .prestupek-prikaz { color: var(--uspech); font-weight: 700; font-size: 1.1rem; }
