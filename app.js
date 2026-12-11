@@ -391,9 +391,6 @@ function kartaPrestupku(p) {
     karta.append(r);
   }
   radek('Porušení:', p.porusene + (p.porusene.startsWith('§') ? zakonPorusene : ''));
-  if (p.znacky && p.znacky.length && p.porusene.includes('§ 4 písm. c)')) {
-    radek('Dopravní značka:', p.znacky.join(', ') + ' (vyhl. č. 294/2015 Sb.)');
-  }
   radek('Kvalifikace:', (s.kvalifikace || '?') + zakonSazby);
   if (s.prikaz) radek('Příkaz na místě:', s.prikaz, 'prestupek-prikaz');
   else radek('Příkaz na místě:', 'NELZE – oznámit správnímu orgánu', 'prestupek-nelze');
