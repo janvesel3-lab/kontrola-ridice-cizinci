@@ -11,8 +11,8 @@
     "AUTOMATICKÉ ROZHODNUTÍ: místo \"dalsi\" lze dát \"pravidla\": [ ... ]. Projdou se odshora, první splněné určí další krok.",
     "  { \"podminka\": \"vsechny_do\", \"hodnoty\": [\"zkouska1\", \"zkouska2\"], \"mez\": 0.24, \"dalsi\": \"...\" } = všechny hodnoty jsou nejvýše 0,24 (včetně)",
     "  { \"podminka\": \"v_rozmezi\", \"hodnoty\": [\"zkouska2\"], \"od\": 1.0, \"do\": 1.3, \"dalsi\": \"...\" } = hodnota je od 1,00 do 1,30 (obě meze včetně)",
-    "  { \"podminka\": \"rozdil_nad\", \"hodnoty\": [\"zkouska1\", \"zkouska2\"], \"procent\": 10, \"vztazeno_k\": \"druha\", \"dalsi\": \"...\" } = rozdíl je větší než 10 %",
-    "    (vztazeno_k: \"druha\" = z druhé uvedené (pozdější) hodnoty, \"prvni\" = z první, \"vyssi\" = z vyšší, \"nizsi\" = z nižší)",
+    "  { \"podminka\": \"rozdil_nad\", \"hodnoty\": [\"zkouska1\", \"zkouska2\"], \"procent\": 10, \"vztazeno_k\": \"prvni\", \"dalsi\": \"...\" } = rozdíl je větší než 10 %",
+    "    (vztazeno_k: \"prvni\" = z první uvedené (předchozí) zkoušky – POUŽÍVÁ SE, \"druha\" = z druhé (pozdější), \"vyssi\" = z vyšší, \"nizsi\" = z nižší)",
     "  { \"podminka\": \"nad\", \"hodnoty\": [\"posledni_zkouska\"], \"mez\": 1.0, \"dalsi\": \"...\" } = všechny hodnoty jsou větší než mez",
     "  { \"podminka\": \"vzdy\", \"dalsi\": \"...\" } = platí vždy (dává se jako poslední)",
     "  \"jednotka\": \"‰\" u kroku nebo tlačítka doplní jednotku do vysvětlení v seznamu hotových kroků.",
@@ -77,7 +77,7 @@
           "vstup": { "nazev": "zkouska2", "popisek": "Výsledek 2. zkoušky", "jednotka": "‰", "take_jako": "posledni_zkouska" },
           "pravidla": [
             { "podminka": "vsechny_do", "hodnoty": ["zkouska1", "zkouska2"], "mez": 0.24, "popis": "1. i 2. zkouška", "dalsi": "dotaz_poziti" },
-            { "podminka": "rozdil_nad", "hodnoty": ["zkouska1", "zkouska2"], "procent": 10, "vztazeno_k": "druha", "popis": "Rozdíl 1. a 2. zkoušky (z hodnoty 2.)", "dalsi": "zkouska3" },
+            { "podminka": "rozdil_nad", "hodnoty": ["zkouska1", "zkouska2"], "procent": 10, "vztazeno_k": "prvni", "popis": "Rozdíl 1. a 2. zkoušky (počítáno z 1. zkoušky)", "dalsi": "zkouska3" },
             { "podminka": "v_rozmezi", "hodnoty": ["zkouska2"], "od": 1.0, "do": 1.3, "popis": "2. zkouška", "dalsi": "lekarske_vysetreni" },
             { "podminka": "vzdy", "dalsi": "pouceni_odber" }
           ]
@@ -89,7 +89,7 @@
           "cekat_minut": 5,
           "vstup": { "nazev": "zkouska3", "popisek": "Výsledek 3. zkoušky", "jednotka": "‰", "take_jako": "posledni_zkouska" },
           "pravidla": [
-            { "podminka": "rozdil_nad", "hodnoty": ["zkouska2", "zkouska3"], "procent": 10, "vztazeno_k": "druha", "popis": "Rozdíl 2. a 3. zkoušky (z hodnoty 3.)", "dalsi": "lekarske_vysetreni" },
+            { "podminka": "rozdil_nad", "hodnoty": ["zkouska2", "zkouska3"], "procent": 10, "vztazeno_k": "prvni", "popis": "Rozdíl 2. a 3. zkoušky (počítáno z 2. zkoušky)", "dalsi": "lekarske_vysetreni" },
             { "podminka": "v_rozmezi", "hodnoty": ["zkouska3"], "od": 1.0, "do": 1.3, "popis": "3. zkouška", "dalsi": "lekarske_vysetreni" },
             { "podminka": "vsechny_do", "hodnoty": ["zkouska3"], "mez": 0.24, "popis": "3. zkouška", "dalsi": "dotaz_poziti" },
             { "podminka": "vzdy", "dalsi": "pouceni_odber" }
@@ -105,10 +105,15 @@
           ]
         },
         "konec_cj": {
-          "nazev": "Záznam pod číslem jednacím",
-          "text": "Výsledek do 0,24 ‰ a řidič požití nepřiznal – nejde o přestupek. Věc zaznamenat pod číslem jednacím. Postup ještě doplníme.",
-          "pravniOdkaz": "Doplnit. [OVĚŘIT]",
-          "konec": true
+          "nazev": "Záznam pod číslem jednacím (ČJ)",
+          "text": "Výsledek do 0,24 ‰ a řidič požití nepřiznal – nejde o přestupek. Věc zaznamenat pod číslem jednacím.",
+          "ukoly": [
+            "Na místě vyplnit dechové zkoušky.",
+            "V ETŘ založit číslo jednací ČJ.",
+            "Naskenovat dechové zkoušky a vložit do ETŘ.",
+            "Napsat úřední záznam hlídky."
+          ],
+          "dalsi": "konec_hotovo"
         },
         "pouceni_odber": {
           "nazev": "Poučení, fotodokumentace, tisk zkoušek, spolujezdci",

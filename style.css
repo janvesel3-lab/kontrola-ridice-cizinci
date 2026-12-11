@@ -331,3 +331,15 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
   padding: 0.25rem;
 }
 .znacka figcaption { font-size: 0.7rem; line-height: 1.2; color: var(--text-tlumeny); }
+
+/* ===== Upozornění na novou verzi ===== */
+.nova-verze {
+  max-width: 40rem;
+  margin: 0.75rem auto 0;
+  padding: 0.8rem 1rem;
+  background: var(--pozor-pozadi);
+  border: 2px solid var(--pozor-okraj);
+  border-radius: 0.8rem;
+}
+.nova-verze ol { margin: 0.4rem 0 0.8rem; padding-left: 1.3rem; }
+.nova-verze .radek { margin-bottom: 0; }

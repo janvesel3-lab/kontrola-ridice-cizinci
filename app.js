@@ -665,6 +665,56 @@ tlacitkoDomu.addEventListener('click', () => {
   else novaKontrola();
 });
 
+// ---------- Upozornění na novou verzi ----------
+// Aplikace si při spuštění zapamatuje číslo verze (ze souboru sw.js). Když se pak
+// (po návratu do aplikace, po připojení k internetu nebo každých 30 minut) objeví
+// na internetu jiné číslo, ukáže nahoře upozornění s postupem.
+
+let nactenaVerze = null;
+
+async function zjistiVerzi() {
+  try {
+    const text = await (await fetch('sw.js', { cache: 'no-store' })).text();
+    return (text.match(/VERZE\s*=\s*'([^']+)'/) || [])[1] || null;
+  } catch (e) {
+    return null; // bez internetu – nic se neděje
+  }
+}
+
+async function zkontrolujNovouVerzi() {
+  if (!navigator.onLine) return;
+  const verze = await zjistiVerzi();
+  if (!verze) return;
+  if (!nactenaVerze) { nactenaVerze = verze; return; }
+  if (verze !== nactenaVerze) ukazNovouVerzi();
+}
+
+function ukazNovouVerzi() {
+  if (document.getElementById('nova-verze')) return;
+  const box = prvek('div', 'nova-verze');
+  box.id = 'nova-verze';
+  box.setAttribute('role', 'alert');
+  const postup = prvek('ol');
+  postup.append(
+    prvek('li', '', 'Klepněte na „Aktualizovat“ (rozpracovaná kontrola zůstane uložená).'),
+    prvek('li', '', 'Pokud se nic nezmění: aplikaci úplně zavřete – i z přehledu spuštěných aplikací.'),
+    prvek('li', '', 'Otevřete ji znovu s připojením k internetu.'));
+  box.append(prvek('strong', '', 'Je k dispozici nová verze aplikace'), postup);
+  const radek = prvek('div', 'radek');
+  radek.append(
+    tlacitko('Aktualizovat', 'tlacitko-uspech', () => location.reload()),
+    tlacitko('Později', 'tlacitko-vedlejsi', () => box.remove()));
+  box.append(radek);
+  document.querySelector('.lista').after(box);
+}
+
+zkontrolujNovouVerzi();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') zkontrolujNovouVerzi();
+});
+window.addEventListener('online', zkontrolujNovouVerzi);
+setInterval(zkontrolujNovouVerzi, 30 * 60 * 1000);
+
 // ---------- Spuštění ----------
 
 async function start() {
